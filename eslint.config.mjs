@@ -29,9 +29,13 @@ export default defineConfig([
     languageOptions: {
       parser: babelParser,
       parserOptions: {
-        requireConfigFile: true,
+        requireConfigFile: false,
         babelOptions: {
-          configFile: "./babel.config.json",
+          presets: [
+            ["@babel/preset-env", { targets: { node: "current" } }],
+            ["@babel/preset-react", { runtime: "automatic" }],
+            "@babel/preset-typescript",
+          ],
         },
       },
     },

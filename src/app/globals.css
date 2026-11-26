@@ -1,4 +1,4 @@
-﻿@import "tailwindcss";
+@import "tailwindcss";
 
 /*
  * globals.css — DevMate AI
@@ -11,28 +11,17 @@
   --font-sans: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-geist-mono), "Fira Code", "Cascadia Code", monospace;
 
-  /* Color tokens — akan diperluas saat design system diimplementasikan */
+  /* Color tokens — palet netral yang tenang dan nyaman dibaca */
   --color-background: #ffffff;
-  --color-foreground: #0a0a0a;
-  --color-muted: #737373;
-  --color-border: #e5e5e5;
-  --color-primary: #2563eb;
+  --color-foreground: #09090b;
+  --color-muted: #71717a;
+  --color-border: #e4e4e7;
+  --color-primary: #3f3f46;
   --color-primary-foreground: #ffffff;
 
-  --border-radius-sm: 4px;
+  --border-radius-sm: 6px;
   --border-radius-md: 8px;
   --border-radius-lg: 12px;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-background: #0a0a0a;
-    --color-foreground: #ededed;
-    --color-muted: #a3a3a3;
-    --color-border: #262626;
-    --color-primary: #3b82f6;
-    --color-primary-foreground: #ffffff;
-  }
 }
 
 *,
@@ -54,11 +43,20 @@ body {
   margin: 0;
 }
 
-/* Focus visible — aksesibilitas */
+/* Focus visible — halus dan netral untuk aksesibilitas keyboard tanpa kotak biru mencolok */
 :focus-visible {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid rgba(63, 63, 70, 0.35);
   outline-offset: 2px;
   border-radius: var(--border-radius-sm);
+}
+
+/* Kontrol input/textarea menggunakan state border/ring kontainer sendiri agar rapi tanpa double outline */
+textarea:focus,
+textarea:focus-visible,
+input:focus,
+input:focus-visible,
+select:focus-visible {
+  outline: none;
 }
 
 /* Scrollbar styling */

@@ -1,4 +1,4 @@
-﻿# Dependency
+# Dependency
 node_modules/
 
 # Build output
@@ -39,3 +39,8 @@ yarn-error.log*
 
 # Laragon / local server
 *.bak
+
+# Benchmark generated artifacts (keep results/.gitkeep)
+/scripts/benchmark/results/*.json
+/scripts/benchmark/results/*.csv
+

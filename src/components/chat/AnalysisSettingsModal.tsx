@@ -5,16 +5,18 @@
  * Panel dialog pengaturan analisis ringkas menggunakan kontrol form standar.
  */
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import type {
   AnalysisSettings,
   ResponseLanguage,
   ExperienceLevel,
   ProgrammingLanguage,
   AnalysisFocus,
+  ResponseDetailLevel,
 } from "@/types/chat";
 import { Icon } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
+import { DEFAULT_ANALYSIS_SETTINGS } from "@/lib/storage/settings";
 
 export interface AnalysisSettingsModalProps {
   isOpen: boolean;
@@ -31,6 +33,25 @@ export function AnalysisSettingsModal({
 }: AnalysisSettingsModalProps) {
   const [localSettings, setLocalSettings] = useState<AnalysisSettings>(settings);
 
+  useEffect(() => {
+    if (isOpen) {
+      setLocalSettings(settings);
+    }
+  }, [isOpen, settings]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const handleSave = () => {
@@ -40,10 +61,9 @@ export function AnalysisSettingsModal({
 
   const handleReset = () => {
     const defaultSettings: AnalysisSettings = {
-      responseLanguage: "id",
-      experienceLevel: "intermediate",
-      programmingLanguage: "typescript",
-      analysisFocus: "error",
+      ...DEFAULT_ANALYSIS_SETTINGS,
+      provider: localSettings.provider,
+      model: localSettings.model,
     };
     setLocalSettings(defaultSettings);
   };
@@ -57,6 +77,7 @@ export function AnalysisSettingsModal({
         className="w-full max-w-md bg-white border border-zinc-200 rounded-lg shadow-lg p-5 text-zinc-900 animate-in fade-in duration-100"
         onClick={(e) => e.stopPropagation()}
         role="dialog"
+        aria-modal="true"
         aria-labelledby="settings-modal-title"
       >
         {/* Header */}
@@ -156,6 +177,25 @@ export function AnalysisSettingsModal({
               <option value="review">Code Review & Keamanan</option>
               <option value="optimize">Optimasi Performa & Memory</option>
               <option value="refactor">Arsitektur & Refactoring Bersih</option>
+            </select>
+          </div>
+
+          {/* Tingkat Detail Jawaban */}
+          <div>
+            <label className="block font-medium text-zinc-700 mb-1">Tingkat Detail Jawaban</label>
+            <select
+              value={localSettings.detailLevel ?? "balanced"}
+              onChange={(e) =>
+                setLocalSettings({
+                  ...localSettings,
+                  detailLevel: e.target.value as ResponseDetailLevel,
+                })
+              }
+              className="w-full px-2.5 py-1.5 rounded-md border border-zinc-300 bg-white text-zinc-900 focus:outline-none focus:border-zinc-500 focus:ring-1 focus:ring-zinc-400"
+            >
+              <option value="concise">Ringkas (Langsung ke inti)</option>
+              <option value="balanced">Sedang (Seimbang & terstruktur)</option>
+              <option value="deep">Mendalam (Analisis menyeluruh)</option>
             </select>
           </div>
         </div>

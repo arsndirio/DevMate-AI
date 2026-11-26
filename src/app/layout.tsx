@@ -1,6 +1,12 @@
-﻿import type { Metadata } from "next/dist/lib/metadata/types/metadata-interface";
+import type { Metadata } from "next/dist/lib/metadata/types/metadata-interface";
 import { Geist, Geist_Mono } from "next/font/google";
+import { getProviderAvailabilityMap } from "@/lib/ai/registry";
+import { AIProviderStatusProvider } from "@/lib/ai/provider-status-context";
 import "./globals.css";
+
+// Status ketersediaan provider (ada/tidaknya API key) dibaca dari environment server pada
+// setiap request, bukan dibekukan saat build. Hanya boolean yang dikirim ke klien, bukan key.
+export const dynamic = "force-dynamic";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -26,12 +32,16 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const providerAvailability = getProviderAvailabilityMap();
+
   return (
     <html lang="id" suppressHydrationWarning>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        {children}
+        <AIProviderStatusProvider initialAvailability={providerAvailability}>
+          {children}
+        </AIProviderStatusProvider>
       </body>
     </html>
   );

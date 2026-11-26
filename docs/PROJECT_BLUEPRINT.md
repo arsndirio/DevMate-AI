@@ -1,4 +1,4 @@
-﻿# PROJECT_BLUEPRINT.md — Cetak Biru Proyek DevMate AI
+# PROJECT_BLUEPRINT.md — Cetak Biru Proyek DevMate AI
 
 > **Status:** Foundation Phase — Belum ada fitur produk yang diimplementasikan.
 > Dokumen ini adalah sumber kebenaran untuk scope dan arsitektur produk.
@@ -7,13 +7,15 @@
 
 ## 1. Tujuan dan Latar Belakang
 
-DevMate AI adalah aplikasi web AI coding assistant yang membantu developer Indonesia:
-- **Memahami error** dari pesan error yang ditampilkan IDE atau terminal
-- **Menganalisis kode** untuk menemukan bug, anti-pattern, atau potensi masalah
-- **Mendapatkan solusi teknis** dengan penjelasan yang jelas dalam Bahasa Indonesia
-- **Belajar dari penjelasan AI** yang dikontekstualisasikan dengan kode aktual mereka
+DevMate AI adalah aplikasi web **AI coding assistant khusus pemecahan masalah pemrograman** (*domain-focused assistant*, bukan AI chatbot umum) yang dibangun sebagai **proyek portofolio/CV** untuk menunjukkan kemampuan merancang integrasi multi-API AI yang terstruktur, aman, dan tangguh (*zero-budget / free-tier resilient*).
 
-Proyek ini menggunakan **Google Gemini API** sebagai engine AI utama.
+Fokus domain sistem terbatas pada aktivitas programming, yaitu:
+- **Memahami error** dari pesan error / *stack trace* yang ditampilkan IDE atau terminal
+- **Menganalisis bug dan kode** untuk menemukan akar masalah (*root cause*), anti-pattern, atau celah keamanan
+- **Membantu refactoring dan optimasi** dengan menjaga perilaku asli kode
+- **Menyajikan solusi teknis** yang terarah dalam Bahasa Indonesia beserta contoh kode tervalidasi
+
+Proyek ini awalnya dibangun dengan **Google Gemini API** sebagai engine utama, lalu dikembangkan dengan menambahkan **Qwen 3.8 27B melalui Groq** sebagai **automatic fallback provider** ketika Gemini mengalami limit atau gangguan layanan.
 
 ---
 
@@ -141,6 +143,29 @@ Fitur yang **akan** dibangun pada MVP:
 - [ ] Penyimpanan riwayat chat di localStorage
 - [ ] Input API key oleh pengguna (disimpan lokal)
 - [ ] Pilihan model Gemini dasar
+
+---
+
+## 10. Multi-Provider AI & Fallback Terkontrol (Tahap 7 → Diperbarui di TD-028)
+
+Aplikasi mendukung dua provider melalui satu endpoint `POST /api/chat`:
+
+| Provider | Model | Peran | Konfigurasi | Catatan |
+|----------|-------|-------|-------------|---------|
+| Gemini (Google) | `gemini-4-hydrogen` (+ fallback internal) | **Primary** | `GEMINI_API_KEY`, `GEMINI_MODEL` | `@google/genai` (`thinkingLevel: MEDIUM`) |
+| Groq | `qwen/qwen3.8-27b` (Qwen3.8-27B) | **Automatic Fallback** & Manual Choice | `GROQ_API_KEY`, `GROQ_MODEL` | `fetch` ke endpoint OpenAI-compatible Groq (`temperature: 0.3`) |
+
+```
+ChatComposer → POST /api/chat { messages, settings, provider, model }
+    → Zod (allowlist provider/model) → dispatchChatGeneration (registry)
+    → Primary: GeminiProvider (jika tersedia)
+         ├── Berhasil → { reply, model, provider: "gemini", fallbackUsed: false, primaryErrorCode: null, timestamp }
+         └── Gagal (allowlist: 429 rate-limit/quota, 503 overload, timeout, atau config error)
+              → Fallback (jika Groq tersedia): GroqProvider (qwen/qwen3.8-27b)
+              → { reply, model, provider: "groq", fallbackUsed: true, primaryErrorCode, timestamp }
+```
+
+Aturan: Gemini (`gemini-4-hydrogen`) adalah provider utama yang selalu dicoba terlebih dahulu saat tersedia; Qwen 3.8 27B (`groq`) berperan sebagai fallback otomatis hanya untuk error dalam allowlist (kuota habis/rate limit, 503 overload, timeout, atau konfigurasi Gemini kosong saat Groq tersedia) dan TIDAK fallback untuk auth error, validation error, safety block, empty response, atau pembatalan pengguna (`AbortSignal`). Pemilihan manual `groq` tetap didukung tanpa fallback balik ke Gemini; mode benchmark (`enableFallback: false`) menonaktifkan seluruh fallback agar komparasi terisolasi tetap adil. Pilihan model disimpan di `localStorage` bersama pengaturan analisis dan konteks multi-turn dikirim ke model terpilih. Lihat `TD-012` dan `TD-028`.
 
 ---
 

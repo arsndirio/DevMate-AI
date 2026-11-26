@@ -9,6 +9,7 @@
 import { useState } from "react";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { vscDarkPlus } from "react-syntax-highlighter/dist/esm/styles/prism";
+import { normalizeCodeLanguage, stripOuterBlankLines } from "@/lib/utils/code-block";
 import { Icon } from "@/components/ui/Icon";
 
 export interface CodeBlockProps {
@@ -26,8 +27,8 @@ export function CodeBlock({
 }: CodeBlockProps) {
   const [copied, setCopied] = useState(false);
 
-  const cleanCode = code.trim();
-  const normalizedLanguage = language?.toLowerCase() || "typescript";
+  const cleanCode = stripOuterBlankLines(code);
+  const { displayLanguage, prismLanguage } = normalizeCodeLanguage(language);
 
   const handleCopy = async () => {
     try {
@@ -47,17 +48,17 @@ export function CodeBlock({
   };
 
   return (
-    <div className="my-3 rounded-md overflow-hidden border border-zinc-800 bg-[#0f0f11] text-xs">
+    <div className="my-3 w-full max-w-full rounded-md overflow-hidden border border-zinc-800 bg-[#0f0f11] text-xs">
       {/* Code Header Bar */}
       <div className="flex items-center justify-between px-3.5 py-1.5 bg-[#18181b] border-b border-zinc-800 text-zinc-400 select-none">
-        <span className="font-mono text-[11px] text-zinc-300">
-          {filename ?? normalizedLanguage}
+        <span className="font-mono text-[11px] text-zinc-300 truncate">
+          {filename ?? displayLanguage}
         </span>
 
         <button
           onClick={handleCopy}
           type="button"
-          className="flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800 transition-colors cursor-pointer"
+          className="flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800 transition-colors cursor-pointer shrink-0"
           title="Salin kode"
         >
           <Icon name={copied ? "check" : "copy"} size={12} className={copied ? "text-emerald-400" : ""} />
@@ -66,9 +67,9 @@ export function CodeBlock({
       </div>
 
       {/* Code Area */}
-      <div className="overflow-x-auto font-mono text-[12px] leading-relaxed">
+      <div className="w-full max-w-full overflow-x-auto font-mono text-[12px] leading-relaxed">
         <SyntaxHighlighter
-          language={normalizedLanguage}
+          language={prismLanguage}
           style={vscDarkPlus}
           showLineNumbers={showLineNumbers}
           customStyle={{

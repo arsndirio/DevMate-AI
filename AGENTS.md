@@ -1,4 +1,4 @@
-﻿# AGENTS.md — Instruksi Permanen untuk AI Coding Agent
+# AGENTS.md — Instruksi Permanen untuk AI Coding Agent
 
 > **WAJIB DIBACA SEBELUM MENYENTUH KODE APAPUN.**
 > Dokumen ini adalah sumber kebenaran utama untuk seluruh pekerjaan di repository ini.
@@ -11,10 +11,16 @@
 | Atribut        | Nilai                                                                 |
 |----------------|-----------------------------------------------------------------------|
 | Nama           | DevMate AI                                                            |
-| Tujuan         | AI coding assistant berbasis Google Gemini untuk developer Indonesia |
+| Tujuan         | AI coding assistant khusus pemecahan masalah pemrograman (debugging bug, analisis error, code review, refactoring) — bukan chatbot AI umum |
+| Konteks Produk | Proyek portofolio / CV developer (zero-budget / free-tier friendly, bukan produk komersial untuk akuisisi pengguna berbayar) |
+| Arsitektur AI  | Dual-provider server-side: **Gemini 4 Hydrogen** (Primary) + **Qwen 3.8 27B via Groq** (Automatic Fallback saat Gemini down/limit) |
 | Bahasa UI      | Bahasa Indonesia                                                      |
-| Status Saat Ini | Foundation / Pre-feature                                             |
-| Dokumen Utama  | `AGENTS.md`, `docs/PROJECT_BLUEPRINT.md`, `docs/IMPLEMENTATION_PLAN.md` |
+| Status Saat Ini | Multi-provider resilience, UI transparency, & domain-focused showcase |
+| Dokumen Utama  | `AGENTS.md`, `docs/PROJECT_BLUEPRINT.md`, `docs/IMPLEMENTATION_PLAN.md`, `docs/TECH_DECISIONS.md` |
+
+> **Konteks Penting Portofolio & Fokus Domain:**
+> - DevMate AI dibangun sebagai proyek **portofolio/CV** untuk menunjukkan kemampuan merancang web terintegrasi multi-API AI dengan fokus domain spesifik (**pemecahan masalah programming** seperti bug, error trace, code review, dan refactoring), bukan chatbot general-purpose.
+> - Operasional proyek dirancang **tanpa biaya berbayar (zero-budget)** memanfaatkan tier gratis provider dengan ketahanan *controlled cross-provider fallback* (Gemini → Qwen) agar aplikasi tetap responsif saat provider utama terkena limit atau gangguan.
 
 ---
 
@@ -24,7 +30,7 @@ Stack berikut **tidak boleh diubah tanpa persetujuan arsitektur** (lihat Bagian 
 
 | Layer              | Teknologi                        | Versi         |
 |--------------------|----------------------------------|---------------|
-| Framework          | Next.js (App Router)             | ^16.4.1       |
+| Framework          | Next.js (App Router)             | ^16.4.6       |
 | UI Library         | React                            | ^19.3.1       |
 | Bahasa             | TypeScript (strict mode)         | ^7.0.2        |
 | Styling            | Tailwind CSS v4                  | ^4.3.3        |
