@@ -27,9 +27,9 @@ describe("Storage Layer (chat-history & settings)", () => {
   });
 
   describe("chat-history storage", () => {
-    it("mengembalikan SAMPLE_CONVERSATIONS jika localStorage masih kosong", () => {
-      const loaded = loadConversations();
-      expect(loaded).toEqual(SAMPLE_CONVERSATIONS);
+    it("mengembalikan array kosong [] jika localStorage masih kosong dan mendukung fallback opsional", () => {
+      expect(loadConversations()).toEqual([]);
+      expect(loadConversations(SAMPLE_CONVERSATIONS)).toEqual(SAMPLE_CONVERSATIONS);
     });
 
     it("menyimpan dan memuat kembali daftar percakapan dengan akurat", () => {
@@ -61,15 +61,15 @@ describe("Storage Layer (chat-history & settings)", () => {
       expect(loadConversations()).toEqual(customConversations);
     });
 
-    it("melakukan fallback aman ke SAMPLE_CONVERSATIONS jika JSON di localStorage rusak (corrupted)", () => {
+    it("melakukan fallback aman ke array kosong [] jika JSON di localStorage rusak (corrupted)", () => {
       window.localStorage.setItem(CONVERSATIONS_STORAGE_KEY, "{broken-json-data");
-      expect(loadConversations()).toEqual(SAMPLE_CONVERSATIONS);
+      expect(loadConversations()).toEqual([]);
 
       window.localStorage.setItem(
         CONVERSATIONS_STORAGE_KEY,
         JSON.stringify([{ invalidField: 123 }])
       );
-      expect(loadConversations()).toEqual(SAMPLE_CONVERSATIONS);
+      expect(loadConversations()).toEqual([]);
     });
 
     it("membatasi jumlah percakapan yang disimpan sesuai MAX_STORED_CONVERSATIONS", () => {

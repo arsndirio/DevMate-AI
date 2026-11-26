@@ -40,6 +40,7 @@ describe("evaluateProgrammingDomainScope (src/lib/ai/domain-guard.ts)", () => {
       "Contoh fetch JSON data presiden dari endpoint API Next.js",
       "```ts\nconst x = items.map((item) => item.id);\n```",
       "Lanjutkan penjelasan poin nomor 2 tadi",
+      "apa itu java? jelaskan singkat saja",
     ];
 
     for (const content of validProgrammingPrompts) {

@@ -33,14 +33,14 @@ export interface UseChatHistoryReturn {
 }
 
 export function useChatHistory(): UseChatHistoryReturn {
-  const [conversations, setConversations] = useState<ChatConversation[]>(SAMPLE_CONVERSATIONS);
+  const [conversations, setConversations] = useState<ChatConversation[]>([]);
   const [activeConversationId, setActiveConversationId] = useState<string | null>(null);
   const [isWorkspaceEntered, setIsWorkspaceEntered] = useState<boolean>(false);
   const [isHydrated, setIsHydrated] = useState(false);
 
   // 1. Hydrate dari localStorage setelah komponen terpasang di browser
   useEffect(() => {
-    const storedConversations = loadConversations(SAMPLE_CONVERSATIONS);
+    const storedConversations = loadConversations([]);
     const storedActiveId = loadActiveConversationId(null);
     const storedEntered = loadWorkspaceEntered(false);
 

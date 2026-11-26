@@ -7,7 +7,6 @@
 
 import { z } from "zod";
 import type { ChatConversation, ConversationRequestState } from "@/types/chat";
-import { SAMPLE_CONVERSATIONS } from "@/lib/data/sampleConversations";
 import { redactSecrets } from "@/lib/security/sanitize";
 
 export const CONVERSATIONS_STORAGE_KEY = "devmate_conversations_v1";
@@ -182,10 +181,10 @@ function isBrowserStorageAvailable(): boolean {
 
 /**
  * Membaca daftar percakapan dari localStorage dan memvalidasi strukturnya dengan Zod.
- * Jika kunci belum ada atau data rusak, mengembalikan fallback (default: SAMPLE_CONVERSATIONS).
+ * Jika kunci belum ada atau data rusak, mengembalikan fallback (default: array kosong []).
  */
 export function loadConversations(
-  fallback: ChatConversation[] = SAMPLE_CONVERSATIONS
+  fallback: ChatConversation[] = []
 ): ChatConversation[] {
   if (!isBrowserStorageAvailable()) {
     return fallback;

@@ -168,10 +168,7 @@ export async function POST(request: Request): Promise<NextResponse> {
         validation.data.model ??
         validation.data.settings?.model ??
         (effectiveProvider === "groq" ? DEFAULT_GROQ_MODEL_ID : DEFAULT_GEMINI_MODEL_ID);
-      const timestamp = new Date().toLocaleTimeString("id-ID", {
-        hour: "2-digit",
-        minute: "2-digit",
-      });
+      const timestamp = new Date().toISOString();
 
       return NextResponse.json(
         {
@@ -199,10 +196,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       signal: request.signal,
     });
 
-    const timestamp = new Date().toLocaleTimeString("id-ID", {
-      hour: "2-digit",
-      minute: "2-digit",
-    });
+    const timestamp = new Date().toISOString();
 
     return NextResponse.json(
       {

@@ -29,6 +29,7 @@ import {
 import { serializeMessagesForApi } from "@/lib/ai/context-trim";
 import { isAbortError } from "@/lib/ai/cancellation";
 import { redactSecrets } from "@/lib/security/sanitize";
+import { SAMPLE_CONVERSATIONS } from "@/lib/data/sampleConversations";
 import { Header } from "@/components/layout/Header";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { LandingView } from "@/components/layout/LandingView";
@@ -48,6 +49,22 @@ let idSequence = 0;
 function createUniqueId(prefix: string): string {
   idSequence += 1;
   return `${prefix}-${Date.now()}-${idSequence}`;
+}
+
+function formatLocalTime(isoTimestamp?: string): string {
+  if (isoTimestamp && isoTimestamp.includes("T")) {
+    const parsedMs = Date.parse(isoTimestamp);
+    if (!Number.isNaN(parsedMs)) {
+      return new Date(parsedMs).toLocaleTimeString("id-ID", {
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+    }
+  }
+  return new Date().toLocaleTimeString("id-ID", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 }
 
 interface RequestSendOptions {
@@ -222,8 +239,18 @@ export default function HomePage() {
 
   const handleOpenSampleCase = () => {
     setIsWorkspaceEntered(true);
-    const firstSampleId = conversations[0]?.id ?? null;
-    setActiveConversationId(firstSampleId);
+    const sampleConv = SAMPLE_CONVERSATIONS[0];
+    if (!sampleConv) {
+      setActiveConversationId(null);
+      return;
+    }
+    const existingSample = conversations.find((c) => c.id === sampleConv.id);
+    if (existingSample) {
+      setActiveConversationId(existingSample.id);
+      return;
+    }
+    setConversations((prev) => [sampleConv, ...prev]);
+    setActiveConversationId(sampleConv.id);
   };
 
   const handleBackToLanding = () => {
@@ -386,13 +413,11 @@ export default function HomePage() {
         return;
       }
 
-      const replyTimestamp =
+      const replyTimestamp = formatLocalTime(
         data && "timestamp" in data && typeof data.timestamp === "string"
           ? data.timestamp
-          : new Date().toLocaleTimeString("id-ID", {
-              hour: "2-digit",
-              minute: "2-digit",
-            });
+          : undefined
+      );
 
       const resolvedProvider =
         data && "provider" in data && data.provider ? data.provider : targetProvider;
@@ -477,10 +502,7 @@ export default function HomePage() {
 
     setIsWorkspaceEntered(true);
 
-    const currentTime = new Date().toLocaleTimeString("id-ID", {
-      hour: "2-digit",
-      minute: "2-digit",
-    });
+    const currentTime = formatLocalTime();
 
     const userMessage: ChatMessage = {
       id: createUniqueId("msg-user"),

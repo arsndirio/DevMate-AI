@@ -8,9 +8,11 @@ import HomePage from "@/app/page";
 import ErrorPage from "@/app/error";
 import { WorkspaceSkeleton } from "@/components/layout/WorkspaceSkeleton";
 import {
+  CONVERSATIONS_STORAGE_KEY,
   WORKSPACE_ENTERED_KEY,
   ACTIVE_CONVERSATION_ID_KEY,
 } from "@/lib/storage/chat-history";
+import { SAMPLE_CONVERSATIONS } from "@/lib/data/sampleConversations";
 
 describe("MessageBubble Security & XSS Protection", () => {
   it("tidak mengeksekusi raw HTML <script> dan memblokir tautan javascript: serta data:", () => {
@@ -135,14 +137,20 @@ describe("HomePage Chat Integration & Error Handling", () => {
     global.fetch = originalFetch;
   });
 
-  it("menampilkan pesan pengguna, memanggil /api/chat, dan merender jawaban AI", async () => {
+  it("menampilkan pesan pengguna, memanggil /api/chat, dan merender jawaban AI dengan timestamp lokal", async () => {
+    const isoServerTimestamp = "2026-11-26T16:25:00.000Z";
+    const expectedLocalTime = new Date(isoServerTimestamp).toLocaleTimeString("id-ID", {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+
     global.fetch = vi.fn().mockResolvedValue({
       ok: true,
       status: 200,
       json: async () => ({
         reply: "Untuk mengatasi bug tersebut, pastikan state memiliki nilai awal.",
         model: "gemini-3.8-flash",
-        timestamp: "12:05",
+        timestamp: isoServerTimestamp,
       }),
     } as Response);
 
@@ -159,12 +167,14 @@ describe("HomePage Chat Integration & Error Handling", () => {
     // Pesan pengguna langsung tampil
     expect(screen.getByText("Bagaimana cara mengatasi state undefined?")).toBeDefined();
 
-    // Jawaban AI tampil setelah request selesai
+    // Jawaban AI tampil dengan format waktu lokal browser (bukan string ISO mentah)
     await waitFor(() => {
       expect(
         screen.getByText(/Untuk mengatasi bug tersebut, pastikan state memiliki nilai awal/i)
       ).toBeDefined();
     });
+    expect(screen.getAllByText(expectedLocalTime).length).toBeGreaterThan(0);
+    expect(screen.queryByText(isoServerTimestamp)).toBeNull();
   });
 
   it("mempertahankan pesan pengguna saat API gagal, menampilkan pesan error, dan mendukung tombol Coba Lagi", async () => {
@@ -324,6 +334,10 @@ describe("HomePage Chat Integration & Error Handling", () => {
   });
 
   it("memulai percakapan baru saat mengirim prompt dari Landing Page setelah kembali dari percakapan lama", async () => {
+    window.localStorage.setItem(
+      CONVERSATIONS_STORAGE_KEY,
+      JSON.stringify(SAMPLE_CONVERSATIONS)
+    );
     window.localStorage.setItem(WORKSPACE_ENTERED_KEY, "true");
     window.localStorage.setItem(ACTIVE_CONVERSATION_ID_KEY, "conv-1");
 
@@ -405,8 +419,38 @@ describe("Hydration & State Recovery (Anti-Flicker)", () => {
     expect(skeleton).toBeDefined();
   });
 
+  it("memulai workspace dengan riwayat percakapan kosong saat pertama kali dibuka tanpa data tersimpan", async () => {
+    render(<HomePage />);
+
+    fireEvent.click(screen.getByRole("button", { name: /Masuk ke Workspace/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/Belum ada riwayat percakapan\./i)).toBeDefined();
+    });
+    const sidebar = document.querySelector("aside");
+    expect(sidebar?.textContent).not.toContain("TypeError: Cannot read properties of undefined");
+    expect(sidebar?.textContent).not.toContain("Optimasi Re-render & Custom Hook");
+    expect(sidebar?.textContent).not.toContain("Validasi Form dengan Zod v4");
+  });
+
+  it("tetap dapat membuka contoh analisis dari Landing Page meskipun riwayat awal masih kosong", async () => {
+    render(<HomePage />);
+
+    fireEvent.click(screen.getByRole("button", { name: /Lihat Contoh Analisis/i }));
+
+    await waitFor(() => {
+      expect(
+        screen.getAllByText("TypeError: Cannot read properties of undefined").length
+      ).toBeGreaterThan(0);
+    });
+  });
+
   it("2. Refresh ketika Workspace aktif: memulihkan Workspace tanpa memunculkan Landing Page", async () => {
     // Simulasikan pengguna sedang berada di Workspace dengan ID percakapan conv-1
+    window.localStorage.setItem(
+      CONVERSATIONS_STORAGE_KEY,
+      JSON.stringify(SAMPLE_CONVERSATIONS)
+    );
     window.localStorage.setItem(WORKSPACE_ENTERED_KEY, "true");
     window.localStorage.setItem(ACTIVE_CONVERSATION_ID_KEY, "conv-1");
 
@@ -443,6 +487,10 @@ describe("Hydration & State Recovery (Anti-Flicker)", () => {
 
   it("4. Pemulihan activeConversationId: mengarahkan ke percakapan yang tepat dan menangani ID tidak valid", async () => {
     // 4a. Pemulihan ID percakapan valid
+    window.localStorage.setItem(
+      CONVERSATIONS_STORAGE_KEY,
+      JSON.stringify(SAMPLE_CONVERSATIONS)
+    );
     window.localStorage.setItem(WORKSPACE_ENTERED_KEY, "true");
     window.localStorage.setItem(ACTIVE_CONVERSATION_ID_KEY, "conv-2");
 

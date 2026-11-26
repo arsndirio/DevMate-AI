@@ -258,6 +258,9 @@ describe("Shared System Instruction & Distribusi Multi-Provider (src/lib/ai/prom
     expect(instruction).toContain("TOLAK dengan sopan, singkat, dan tegas");
     expect(instruction).toContain('Untuk sapaan atau pembuka singkat (seperti "halo"');
     expect(instruction).toContain("bug, pesan error, review kode, atau refactoring");
+    expect(instruction).toContain("konsep bahasa pemrograman/framework/library");
+    expect(instruction).toContain("SELALU tafsirkan dalam konteks pemrograman/perangkat lunak");
+    expect(instruction).toContain('"apa itu java?" dijawab sebagai bahasa pemrograman Java');
   });
 });
 
