@@ -151,7 +151,6 @@ DevMate-AI/
 │   ├── IMPLEMENTATION_PLAN.md
 │   ├── TECH_DECISIONS.md
 │   └── QUALITY_CHECKLIST.md
-├── AGENTS.md                   # Panduan untuk AI coding agent
 ├── .env.example                # Template environment variables
 └── README.md                   # File ini
 ```
@@ -177,7 +176,7 @@ DevMate-AI/
 
 ## Kontribusi
 
-Proyek ini menggunakan panduan engineering yang ketat. Baca [`AGENTS.md`](AGENTS.md) sebelum berkontribusi.
+Kontribusi dan saran pengembangan dipersilakan melalui Pull Request dengan tetap menjaga standar TypeScript strict mode, linting ESLint, serta pengujian Vitest (`npm run typecheck`, `npm run lint`, dan `npm run test`).
 
 ---
 

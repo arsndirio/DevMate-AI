@@ -44,3 +44,6 @@ yarn-error.log*
 /scripts/benchmark/results/*.json
 /scripts/benchmark/results/*.csv
 
+# Local AI agent instructions (kept locally, not tracked on GitHub)
+AGENTS.md
+
